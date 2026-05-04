@@ -2,23 +2,23 @@ package org.example.place;
 
 public class Seat {
     private String hallID;
-    private int row;
-    private int column;
+    private int seatRow;
+    private int seatColumn;
     private SeatType seatType;
 
-    public Seat(String hallID, int row, int column, SeatType seatType) {
+    public Seat(String hallID, int seatRow, int seatColumn, SeatType seatType) {
         this.hallID = hallID;
-        this.row = row;
-        this.column = column;
+        this.seatRow = seatRow;
+        this.seatColumn = seatColumn;
         this.seatType = seatType;
     }
 
-    public int getRow() {
-        return row;
+    public int getSeatRow() {
+        return seatRow;
     }
 
-    public int getColumn() {
-        return column;
+    public int getSeatColumn() {
+        return seatColumn;
     }
 
     public SeatType getSeatType() {

@@ -3,7 +3,6 @@ package org.example.persistence.json;
 import org.example.place.Hall;
 import org.example.place.HallRepository;
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 
 import java.io.FileReader;
@@ -17,6 +16,7 @@ import java.util.Collection;
 
 public class JsonHallRepository implements HallRepository {
     private final String filename;
+    private final Gson gson = GsonFactory.create();
 
     public JsonHallRepository(String filename) {
         this.filename = filename;
@@ -24,7 +24,6 @@ public class JsonHallRepository implements HallRepository {
 
     @Override
     public void saveAll(Collection<Hall> halls) {
-        Gson gson = new GsonBuilder().setPrettyPrinting().create();
         try (FileWriter writer = new FileWriter(filename)) {
             gson.toJson(halls, writer);
         } catch (IOException e) {
@@ -36,7 +35,8 @@ public class JsonHallRepository implements HallRepository {
     public Collection<Hall> loadAll() {
         try (FileReader reader = new FileReader(filename)) {
             Type type = new TypeToken<Collection<Hall>>(){}.getType();
-            return new Gson().fromJson(reader, type);
+            Collection<Hall> result = gson.fromJson(reader, type);
+            return result != null ? result : new ArrayList<>();
         } catch (IOException e) {
             return new ArrayList<>();
         }

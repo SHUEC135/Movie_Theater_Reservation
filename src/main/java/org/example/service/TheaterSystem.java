@@ -12,7 +12,7 @@ public class TheaterSystem {
 
     public TheaterSystem(HallRepository hallRepository) {
         this.hallRepository = hallRepository;
-        Collection<Hall> halls = hallRepository.loadAll();
+        this.halls = hallRepository.loadAll();
         this.nextHallNumber = halls.stream()
                 .mapToInt(h -> extractNumberFromId(h.getHallId()))
                 .max()
@@ -29,5 +29,14 @@ public class TheaterSystem {
 
     public int extractNumberFromId(String id) {
         return Integer.parseInt(id.substring("HALL-".length()));
+    }
+
+    public Hall getHallFromId(String id) {
+        for (Hall hall : halls) {
+            if (hall.getHallId().equals(id)) {
+                return hall;
+            }
+        }
+        throw new IllegalArgumentException("No hall found with id: " + id);
     }
 }

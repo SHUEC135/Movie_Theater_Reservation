@@ -20,6 +20,7 @@ public class Hall {
     public String getHallId() {
         return hallId;
     }
+    public String getName() { return name; }
 }
 
 
