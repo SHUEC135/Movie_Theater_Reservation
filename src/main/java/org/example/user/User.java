@@ -3,16 +3,21 @@ package org.example.user;
 import org.mindrot.jbcrypt.BCrypt;
 
 public class User {
+    private final String userId;
     private final String email;
     private String hashedPassword;
     private final Role role;
 
-    public User(String email, String hashedPassword, Role role) {
+    public User(String userId, String email, String hashedPassword, Role role) {
+        this.userId = userId;
         this.email = email;
-        this.hashedPassword = BCrypt.hashpw(hashedPassword, BCrypt.gensalt());
+        this.hashedPassword = hashedPassword;
         this.role = role;
     }
 
+    public String getUserId() {
+        return userId;
+    }
     public String getEmail() {
         return email;
     }
@@ -25,9 +30,8 @@ public class User {
         return role;
     }
 
-    public void setHashedPassword(String newPassword) {
-        this.hashedPassword = BCrypt.hashpw(hashedPassword, BCrypt.gensalt());
-        System.out.println("Password has been reset successfully!");
+    public void changePassword(String newHashedPassword) {
+        this.hashedPassword = newHashedPassword;
     }
 
     public boolean verifyPassword(String inputPassword) {

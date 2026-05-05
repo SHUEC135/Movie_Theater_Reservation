@@ -41,6 +41,7 @@ public class MovieService {
         }
         return movie;
     }
+
     private static int extractNumberFromId(String id) {
         return Integer.parseInt(id.substring(MOVIE_ID_PREFIX.length()));
     }

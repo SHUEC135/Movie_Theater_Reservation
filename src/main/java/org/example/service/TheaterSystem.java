@@ -7,7 +7,7 @@ import java.util.Collection;
 
 public class TheaterSystem {
     private final HallRepository hallRepository;
-    private Collection<Hall> halls;
+    private final Collection<Hall> halls;
     private int nextHallNumber;
 
     public TheaterSystem(HallRepository hallRepository) {

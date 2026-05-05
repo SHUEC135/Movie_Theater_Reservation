@@ -21,6 +21,9 @@ public class Hall {
         return hallId;
     }
     public String getName() { return name; }
+    public SeatType getSeatType(int row, int column) {
+        return seats[row][column].getSeatType();
+    }
 }
 
 
