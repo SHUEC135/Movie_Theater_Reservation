@@ -6,6 +6,7 @@ import org.example.user.User;
 import org.example.user.UserRepository;
 import org.example.user.User;
 
+import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -23,8 +24,15 @@ public class JsonUserRepository implements UserRepository {
 
     @Override
     public void saveAll(Collection<User> users) {
-        try (FileWriter writer = new FileWriter(filename)) {
-            gson.toJson(users, writer);
+        try {
+            File file = new File(filename);
+            File parent = file.getParentFile();
+            if (parent != null && !parent.exists()) {
+                parent.mkdirs();   // creates the directory tree if missing
+            }
+            try (FileWriter writer = new FileWriter(file)) {
+                gson.toJson(users, writer);
+            }
         } catch (IOException e) {
             throw new RuntimeException("Failed to save", e);
         }

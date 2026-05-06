@@ -1,17 +1,40 @@
 package org.example;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    static void main() {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        IO.println(String.format("Hello and welcome!"));
+import org.example.movie.Movie;
+import org.example.movie.MovieRepository;
+import org.example.persistence.json.*;
+import org.example.place.Hall;
+import org.example.place.HallRepository;
+import org.example.reservation.Reservation;
+import org.example.reservation.ReservationRepository;
+import org.example.screening.Screening;
+import org.example.screening.ScreeningRepository;
+import org.example.service.*;
+import org.example.user.Role;
+import org.example.user.User;
+import org.example.user.UserRepository;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            IO.println("i = " + i);
-        }
+import java.time.Duration;
+import java.time.LocalDateTime;
+
+public class Main {
+    public static void main(String[] args) {
+        HallRepository hallRepo = new JsonHallRepository("data/halls.json");
+        MovieRepository movieRepo = new JsonMovieRepository("data/movies.json");
+        ScreeningRepository screeningRepo = new JsonScreeningRepository("data/screenings.json");
+        UserRepository userRepo = new JsonUserRepository("data/users.json");
+        ReservationRepository reservationRepo = new JsonReservationRepository("data/reservations.json");
+
+        HallService hallService = new HallService(hallRepo);
+        MovieService movieService = new MovieService(movieRepo);
+        ScreeningService screeningService = new ScreeningService(screeningRepo, hallService, movieService);
+        UserService userService = new UserService(userRepo);
+        ReservationService reservationService = new ReservationService(
+                reservationRepo, screeningService, userService, hallService);
+
+        Hall h = hallService.createHall("Main Hall", 10, 10);
+        Movie m = movieService.createMovie("Inception", Duration.ofMinutes(148));
+        // ... etc.
+        System.out.println("Created: " + h.getHallId() + ", " + m.getMovieId());
     }
 }

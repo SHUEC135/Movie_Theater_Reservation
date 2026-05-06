@@ -5,6 +5,7 @@ import com.google.gson.reflect.TypeToken;
 import org.example.movie.Movie;
 import org.example.movie.MovieRepository;
 
+import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -22,8 +23,15 @@ public class JsonMovieRepository implements MovieRepository {
 
     @Override
     public void saveAll(Collection<Movie> movies) {
-        try (FileWriter writer = new FileWriter(filename)) {
-            gson.toJson(movies, writer);
+        try {
+            File file = new File(filename);
+            File parent = file.getParentFile();
+            if (parent != null && !parent.exists()) {
+                parent.mkdirs();   // creates the directory tree if missing
+            }
+            try (FileWriter writer = new FileWriter(file)) {
+                gson.toJson(movies, writer);
+            }
         } catch (IOException e) {
             throw new RuntimeException("Failed to save", e);
         }
