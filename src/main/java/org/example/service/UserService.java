@@ -59,6 +59,21 @@ public class UserService {
         return user;
     }
 
+    public User login(String email, String plainPassword) {
+        User user = users.values().stream()
+                .filter(u -> u.getEmail().equalsIgnoreCase(email))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
+        if (!user.verifyPassword(plainPassword)) {
+            throw new IllegalArgumentException("Invalid email or password");
+        }
+        return user;
+    }
+
+    public boolean isEmpty() {
+        return users.isEmpty();
+    }
+
     public static int extractNumberFromId(String id) {
         return Integer.parseInt(id.substring(USER_ID_PREFIX.length()));
     }

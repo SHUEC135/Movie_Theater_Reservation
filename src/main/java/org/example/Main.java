@@ -1,5 +1,6 @@
 package org.example;
 
+import org.example.cli.ConsoleApp;
 import org.example.movie.Movie;
 import org.example.movie.MovieRepository;
 import org.example.persistence.json.*;
@@ -16,6 +17,7 @@ import org.example.user.UserRepository;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
@@ -32,9 +34,20 @@ public class Main {
         ReservationService reservationService = new ReservationService(
                 reservationRepo, screeningService, userService, hallService);
 
-        Hall h = hallService.createHall("Main Hall", 10, 10);
-        Movie m = movieService.createMovie("Inception", Duration.ofMinutes(148));
-        // ... etc.
-        System.out.println("Created: " + h.getHallId() + ", " + m.getMovieId());
+        seedAdminIfNeeded(userService);
+
+        Scanner scanner = new Scanner(System.in);
+        ConsoleApp app = new ConsoleApp(
+                hallService, movieService, screeningService,
+                userService, reservationService, scanner
+        );
+        app.start();
+    }
+
+    public static void seedAdminIfNeeded(UserService userService) {
+        if (userService.isEmpty()) {
+            userService.createUser("admin@theater.com", "admin", Role.ADMIN);
+            System.out.println("Seeded admin: admin@theater.com / admin");
+        }
     }
 }
