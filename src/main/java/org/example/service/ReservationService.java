@@ -1,17 +1,23 @@
 package org.example.service;
 
+import org.example.movie.Movie;
 import org.example.place.Hall;
 import org.example.place.SeatType;
 import org.example.reservation.Reservation;
 import org.example.reservation.ReservationRepository;
+import org.example.user.User;
+import org.example.user.Role;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class ReservationService {
     private static final String RESERVATION_ID_PREFIX = "RSV-";
 
     private final ReservationRepository reservationRepository;
+    private final MovieService movieService;
     private final ScreeningService screeningService;
     private final UserService userService;
     private final HallService hallService;
@@ -20,10 +26,12 @@ public class ReservationService {
     private int nextReservationNumber;
 
     public ReservationService(ReservationRepository reservationRepository,
+                              MovieService movieService,
                               ScreeningService screeningService,
                               UserService userService,
                               HallService hallService) {
         this.reservationRepository = reservationRepository;
+        this.movieService = movieService;
         this.screeningService = screeningService;
         this.userService = userService;
         this.hallService = hallService;
@@ -41,6 +49,8 @@ public class ReservationService {
     public Reservation createReservation(String userId, String screeningId, int row, int column) {
         userService.getUserById(userId);
         screeningService.getScreeningById(screeningId);
+        validateAgeRestriction(userService.getUserById(userId), movieService.getMovieById(screeningService.getScreeningById(screeningId).getMovieId()));
+        System.out.println("Age verified. Proceeding with booking...");
 
         if (!isSeatUnavailable(screeningId, row, column)) {
             throw new IllegalStateException("That seat is not available");
@@ -79,6 +89,36 @@ public class ReservationService {
         }
         reservations.remove(reservationId);
         reservationRepository.saveAll(reservations.values());
+    }
+
+    public List<Reservation> getUserReservations(String userId) {
+        return reservationRepository.loadAll().stream()
+                .filter(res -> res.getUserId().equals(userId))
+                .collect(Collectors.toList());
+    }
+
+    public void validateAgeRestriction(User user, Movie movie) {
+        if (user.getRole() == Role.ADMIN || user.getRole() == Role.SUPER_ADMIN) {
+            return;
+        }
+
+        int userAge = user.getCurrentAge();
+        int minimumAge = movie.getRating().getMinimumAge();
+        if (userAge < minimumAge) {
+            throw new IllegalArgumentException("User does not meet the age requirement for this movie.");
+        }
+    }
+
+    public List<Reservation> getReservationsByScreening(String screeningId) {
+        return reservationRepository.loadAll().stream()
+                .filter(r -> r.getScreeningId().equals(screeningId))
+                .toList();
+    }
+
+    public List<Reservation> getReservationsByUser(String userId) {
+        return reservationRepository.loadAll().stream()
+                .filter(r -> r.getUserId().equals(userId))
+                .toList();
     }
 
     private static int extractNumberFromId(String id) {

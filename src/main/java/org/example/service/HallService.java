@@ -4,6 +4,7 @@ import org.example.place.Hall;
 import org.example.place.HallRepository;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class HallService {
@@ -38,6 +39,20 @@ public class HallService {
             throw new IllegalArgumentException("No hall found with id: " + id);
         }
         return hall;
+    }
+
+    public boolean isHallNameExists(String name) {
+        for (Hall h : halls.values()) {
+            if (h.getName().equalsIgnoreCase(name)) {
+                return true;
+
+            }
+        }
+        return false;
+    }
+
+    public List<Hall> getAllHalls() {
+        return List.copyOf(halls.values());
     }
 
     private static int extractNumberFromId(String id) {

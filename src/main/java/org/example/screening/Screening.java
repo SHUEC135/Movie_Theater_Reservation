@@ -35,6 +35,10 @@ public class Screening {
         return endTime;
     }
 
+    public String getMovieId() {
+        return movieId;
+    }
+
     public LocalDateTime computeEndTime(Movie movie) {
         return startTime.plus(movie.getDuration());
     }

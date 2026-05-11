@@ -1,11 +1,15 @@
 package org.example.cli;
 
+import org.example.cli.admin.AdminApp;
+import org.example.cli.customer.CustomerApp;
 import org.example.service.*;
 import org.example.token.EmailSender;
 import org.example.token.Token;
 import org.example.user.Role;
 import org.example.user.User;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
 public class ConsoleApp {
@@ -34,7 +38,7 @@ public class ConsoleApp {
 
     public void start() {
         while (true) {
-            System.out.println("=== Movie Theater ===");
+            System.out.println("\n=== Movie Theater ===");
             System.out.println("Please select a menu:");
             System.out.println("1. Register");
             System.out.println("2. Login");
@@ -73,8 +77,29 @@ public class ConsoleApp {
         System.out.println("Please enter your password.");
         System.out.print(">");
         String password = scanner.nextLine().trim();
+        System.out.println("Please enter your date of birth (YYYY-MM-DD):");
+        LocalDate dateOfBirth = null;
+
+        while (dateOfBirth == null) {
+            System.out.print(">");
+            String dobInput = scanner.nextLine().trim();
+
+            try {
+                // Parse the string into a LocalDate object
+                dateOfBirth = LocalDate.parse(dobInput);
+
+                // Logical validation: Make sure they aren't born in the future
+                if (dateOfBirth.isAfter(LocalDate.now())) {
+                    System.out.println("Date of birth cannot be in the future. Please try again.");
+                    dateOfBirth = null; // Reset to null to force the loop to repeat
+                }
+            } catch (DateTimeParseException e) {
+                // If the user types "Jan 5th" or "2002/02/10", it throws this exception
+                System.out.println("Invalid format. Please use YYYY-MM-DD (e.g., 2002-02-10).");
+            }
+        }
         try {
-            userService.createUser(email, password, Role.CUSTOMER);
+            userService.createCustomer(email, password, Role.CUSTOMER, dateOfBirth);
             System.out.println("Registration successful. You can now log in.");
         } catch (IllegalArgumentException e) {
             System.out.println("Registration failed: " + e.getMessage());
@@ -90,17 +115,28 @@ public class ConsoleApp {
 
         try {
             User user = userService.login(email, password);
+            // Check if the user (a new admin) must change their password (e.g., first login with a temporary password)
+            if (user.getMustChangePassword()) {
+                System.out.println("\n*** SECURITY ALERT ***");
+                System.out.println("You are using a temporary password. You must set a new password to continue.");
+                System.out.print("Enter your new private password: > ");
+                String newPassword = scanner.nextLine().trim();
+
+                userService.changePassword(user.getUserId(), newPassword);
+                System.out.println("Password updated successfully! Welcome to the system.");
+            }
+            // ------------------------
             System.out.println("Logged in as " + user.getRole());
             if (user.getRole().equals(Role.ADMIN)) {
                 AdminApp adminApp = new AdminApp(
-                        hallService, movieService, screeningService,
+                        user, hallService, movieService, screeningService,
                         userService, reservationService, tokenService, scanner, emailSender
                 );
                 adminApp.start();
             } else {
                 CustomerApp customerApp = new CustomerApp(
-                        hallService, movieService, screeningService,
-                        userService, reservationService, tokenService, scanner, emailSender
+                        user, hallService, movieService, screeningService,
+                        userService, reservationService, scanner
                 );
                 customerApp.start();
             }

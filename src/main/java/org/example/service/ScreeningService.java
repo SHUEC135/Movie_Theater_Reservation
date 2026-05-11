@@ -8,6 +8,7 @@ import org.example.screening.ScreeningRepository;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class ScreeningService {
@@ -74,6 +75,19 @@ public class ScreeningService {
     public boolean overlaps(Screening screening, LocalDateTime startTime, Duration duration) {
         LocalDateTime endTime = startTime.plus(duration);
         return startTime.isBefore(screening.getEndTime()) && endTime.isAfter(screening.getStartTime());
+    }
+
+    public List<Screening> getScreeningsByMovie(Movie movie) {
+        if (movie == null) {
+            throw new IllegalArgumentException("Movie cannot be null");
+        }
+        return screenings.values().stream()
+                .filter(s -> s.getMovieId().equals(movie.getMovieId()))
+                .toList();
+    }
+
+    public HallService getHallService() {
+        return hallService;
     }
 
     public LocalDateTime computeEndTime(LocalDateTime startTime, Duration duration) {

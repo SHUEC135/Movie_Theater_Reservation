@@ -13,6 +13,16 @@ public class EmailSender {
         String username = dotenv.get("GMAIL_USERNAME");
         String appPassword = dotenv.get("GMAIL_APP_PASSWORD");;
 
+        // Development mode: If credentials are missing, print the email content to the console instead of sending an actual email
+        if (username == null || username.isEmpty() || appPassword == null || appPassword.isEmpty()) {
+            System.out.println("\n--- [DEV MODE: EMAIL SIMULATION] ---");
+            System.out.println("To: " + toAddress);
+            System.out.println("Subject: Your Password Reset Code");
+            System.out.println("Body: Your one-time password reset code is: " + token);
+            System.out.println("------------------------------------\n");
+            return;
+        }
+
         Properties props = new Properties();
         props.put("mail.smtp.auth", "true");
         props.put("mail.smtp.starttls.enable", "true");

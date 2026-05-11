@@ -1,11 +1,13 @@
-package org.example.cli;
+package org.example.cli.admin;
 
 import org.example.service.*;
 import org.example.token.EmailSender;
+import org.example.user.User;
 
 import java.util.Scanner;
 
 public class AdminApp {
+    private final User user;
     private final HallService hallService;
     private final MovieService movieService;
     private final ScreeningService screeningService;
@@ -16,8 +18,9 @@ public class AdminApp {
     private final Scanner scanner;
     private final EmailSender emailSender;
 
-    public AdminApp(HallService hallService, MovieService movieService, ScreeningService screeningService,
+    public AdminApp(User user, HallService hallService, MovieService movieService, ScreeningService screeningService,
                        UserService userService, ReservationService reservationService, TokenService tokenService, Scanner scanner, EmailSender emailSender) {
+        this.user = user;
         this.hallService = hallService;
         this.movieService = movieService;
         this.screeningService = screeningService;
@@ -31,31 +34,39 @@ public class AdminApp {
 
     public void start() {
         while (true) {
-            System.out.println("=== Admin Menu ===");
+            System.out.println("\n=== Admin Menu ===");
             System.out.println("Please select a menu:");
             System.out.println("1. Resister a new hall");
             System.out.println("2. Resister a new movie");
             System.out.println("3. Resister a new screening");
+            System.out.println("4. Register a new admin or change an admin's password (Only for the super admin)");
+            System.out.println("5. Browse the reservations");
             System.out.println("0. Logout");
             System.out.print(">");
 
             switch (scanner.nextLine().trim()) {
                 case "1":
-                    registerHall();
+                    RegisterHall registerHall = new RegisterHall(hallService, scanner);
+                    registerHall.start();
                     break;
                 case "2":
-                    registerMovie();
+                    RegisterMovie registerMovie = new RegisterMovie(movieService, scanner);
+                    registerMovie.start();
                     break;
                 case "3":
-                    registerScreening();
+                    RegisterScreening registerScreening = new RegisterScreening(hallService, movieService, screeningService, scanner);
+                    registerScreening.start();
+                    break;
+                case "4":
+                    EditAdmin editAdmin = new EditAdmin(user, userService, tokenService, scanner, emailSender);
+                    editAdmin.start();
+                    break;
+                case "5":
+                    BrowseReservations browseReservations = new BrowseReservations(hallService, movieService, screeningService, reservationService, scanner);
+                    browseReservations.start();
                     break;
                 case "0":
                     System.out.println("Logging out...");
-                    ConsoleApp app = new ConsoleApp(
-                            hallService, movieService, screeningService,
-                            userService, reservationService, tokenService, scanner, emailSender
-                    );
-                    app.start();
                     return;
                 default:
                     System.out.println("Invalid option. Please try again.");
@@ -64,9 +75,6 @@ public class AdminApp {
         }
     }
 
-    public void registerHall() {
-        System.out.println("Registering a new hall...");
-    }
 
     public void registerMovie() {
         System.out.println("Registering a new movie...");

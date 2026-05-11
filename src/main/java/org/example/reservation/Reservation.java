@@ -19,6 +19,18 @@ public class Reservation {
         return screeningId;
     }
 
+    public String getUserId() {
+        return userId;
+    }
+
+    public int getRowNumber() {
+        return row;
+    }
+
+    public int getColumnNumber() {
+        return column;
+    }
+
     public  String getReservationId() {
         return reservationId;
     }

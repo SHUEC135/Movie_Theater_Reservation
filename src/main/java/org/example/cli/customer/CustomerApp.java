@@ -1,31 +1,33 @@
-package org.example.cli;
+package org.example.cli.customer;
 
+import org.example.cli.ConsoleApp;
 import org.example.service.*;
 import org.example.token.EmailSender;
+import org.example.user.User;
 
 import java.util.Scanner;
 
 public class CustomerApp {
+    private final User user;
     private final HallService hallService;
     private final MovieService movieService;
     private final ScreeningService screeningService;
     private final UserService userService;
     private final ReservationService reservationService;
-    private final TokenService tokenService;
+
 
     private final Scanner scanner;
-    private final EmailSender emailSender;
 
-    public CustomerApp(HallService hallService, MovieService movieService, ScreeningService screeningService,
-                       UserService userService, ReservationService reservationService, TokenService tokenService, Scanner scanner, EmailSender emailSender) {
+    public CustomerApp(User user, HallService hallService, MovieService movieService, ScreeningService screeningService,
+                       UserService userService, ReservationService reservationService, Scanner scanner) {
+        this.user = user;
         this.hallService = hallService;
         this.movieService = movieService;
         this.screeningService = screeningService;
         this.userService = userService;
         this.reservationService = reservationService;
-        this.tokenService = tokenService;
+
         this.scanner = scanner;
-        this.emailSender = emailSender;
     }
 
     public void start() {
@@ -41,21 +43,19 @@ public class CustomerApp {
 
             switch (scanner.nextLine().trim()) {
                 case "1":
-                    makeReservation();
+                    MakeReservation makeReservation = new MakeReservation(user, hallService, movieService, screeningService, userService, reservationService, scanner);
+                    makeReservation.start();
                     break;
                 case "2":
-                    checkReservation();
+                    CheckReservation checkReservation = new CheckReservation(user, reservationService,hallService, movieService, screeningService,  scanner);
+                    checkReservation.start();
                     break;
                 case "3":
-                    cancelReservation();
+                    CancelReservation cancelReservation = new CancelReservation(user, reservationService,hallService, movieService, screeningService,  scanner);
+                    cancelReservation.start();
                     break;
                 case "0":
                     System.out.println("Logging out...");
-                    ConsoleApp app = new ConsoleApp(
-                            hallService, movieService, screeningService,
-                            userService, reservationService, tokenService, scanner, emailSender
-                    );
-                    app.start();
                     return;
                 default:
                     System.out.println("Invalid option. Please try again.");
@@ -64,15 +64,15 @@ public class CustomerApp {
         }
     }
 
-    public void makeReservation() {
-        System.out.println("Making a reservation is not implemented yet.");
-    }
-
-    public void checkReservation() {
-        System.out.println("Checking reservations is not implemented yet.");
-    }
-
-    public void cancelReservation() {
-        System.out.println("Canceling a reservation is not implemented yet.");
-    }
+//    public void makeReservation() {
+//        System.out.println("Making a reservation is not implemented yet.");
+//    }
+//
+//    public void checkReservation() {
+//        System.out.println("Checking reservations is not implemented yet.");
+//    }
+//
+//    public void cancelReservation() {
+//        System.out.println("Canceling a reservation is not implemented yet.");
+//    }
 }

@@ -5,7 +5,9 @@ import org.example.user.User;
 import org.example.user.UserRepository;
 import org.mindrot.jbcrypt.BCrypt;
 
+import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class UserService {
@@ -25,7 +27,25 @@ public class UserService {
                 .max().orElse(0) + 1;
     }
 
-    public User createUser(String email, String plainPassword, Role role) {
+    public User createCustomer(String email, String plainPassword, Role role, LocalDate dateOfBirth) {
+        if (role != Role.CUSTOMER) {
+            throw new IllegalArgumentException("Role must be CUSTOMER for this method.");
+        }
+        if (isEmailExists(email)) {
+            throw new IllegalArgumentException("Email already exists: " + email);
+        }
+        String id = USER_ID_PREFIX + nextUserNumber++;
+        String hashedPassword = BCrypt.hashpw(plainPassword, BCrypt.gensalt());
+        User user = new User(id, email, hashedPassword, role, dateOfBirth);
+        users.put(id, user);
+        userRepository.saveAll(users.values());
+        return user;
+    }
+
+    public User createAdmin(String email, String plainPassword, Role role) {
+        if (role == Role.CUSTOMER) {
+            throw new IllegalArgumentException("Role must be ADMIN or SUPER_ADMIN for this method.");
+        }
         if (isEmailExists(email)) {
             throw new IllegalArgumentException("Email already exists: " + email);
         }
@@ -54,6 +74,7 @@ public class UserService {
         }
         String hashedPassword = BCrypt.hashpw(newPassword, BCrypt.gensalt());
         user.changePassword(hashedPassword);
+        user.setMustChangePassword(false);
         userRepository.saveAll(users.values());
     }
 
@@ -80,8 +101,19 @@ public class UserService {
         return user;
     }
 
-    public boolean isEmpty() {
-        return users.isEmpty();
+    public boolean verifyPassword(String email, String inputPassword) {
+        User user = getUserByEmail(email);
+        if (user == null) {
+            return false;
+        }
+        return user.verifyPassword(inputPassword);
+    }
+
+    public boolean isAdminEmpty() {
+        List<User> admins = users.values().stream()
+                .filter(u -> u.getRole() == Role.ADMIN)
+                .toList();
+        return admins.isEmpty();
     }
 
     public static int extractNumberFromId(String id) {

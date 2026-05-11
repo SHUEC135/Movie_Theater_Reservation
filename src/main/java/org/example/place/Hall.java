@@ -1,9 +1,9 @@
 package org.example.place;
 
 public class Hall {
-    private String name;
+    private final String name;
     private final String hallId;
-    private Seat[][] seats;
+    private final Seat[][] seats;
 
     public Hall(String name, String hallId, int rows, int columns) {
         this.name = name;
@@ -21,8 +21,17 @@ public class Hall {
         return hallId;
     }
     public String getName() { return name; }
+    public Seat getSeat(int row, int column) {
+        return seats[row][column];
+    }
     public SeatType getSeatType(int row, int column) {
         return seats[row][column].getSeatType();
+    }
+    public int getRows() {
+        return seats.length;
+    }
+    public int getColumns() {
+        return seats[0].length;
     }
 }
 

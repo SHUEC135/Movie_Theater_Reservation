@@ -2,9 +2,11 @@ package org.example.service;
 
 import org.example.movie.MovieRepository;
 import org.example.movie.Movie;
+import org.example.movie.Rating;
 
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class MovieService {
@@ -26,9 +28,9 @@ public class MovieService {
 
     }
 
-    public Movie createMovie(String title, Duration length) {
+    public Movie createMovie(String title, Duration length, Rating rating) {
         String id = MOVIE_ID_PREFIX + nextMovieNumber++;
-        Movie movie = new Movie(id, title, length);
+        Movie movie = new Movie(id, title, length, rating);
         movies.put(id, movie);
         movieRepository.saveAll(movies.values());
         return movie;
@@ -40,6 +42,10 @@ public class MovieService {
             throw new IllegalArgumentException("No movie found with id: " + id);
         }
         return movie;
+    }
+
+    public List<Movie> getAllMovies() {
+        return List.copyOf(movies.values());
     }
 
     private static int extractNumberFromId(String id) {
