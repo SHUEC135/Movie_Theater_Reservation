@@ -5,6 +5,7 @@ import org.example.place.Hall;
 import org.example.place.SeatType;
 import org.example.reservation.Reservation;
 import org.example.reservation.ReservationRepository;
+import org.example.screening.ScreeningRepository;
 import org.example.user.User;
 import org.example.user.Role;
 
@@ -26,6 +27,7 @@ public class ReservationService {
     private int nextReservationNumber;
 
     public ReservationService(ReservationRepository reservationRepository,
+                              ScreeningRepository screeningRepository,
                               MovieService movieService,
                               ScreeningService screeningService,
                               UserService userService,
