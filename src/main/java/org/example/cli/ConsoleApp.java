@@ -91,6 +91,19 @@ public class ConsoleApp {
         try {
             User user = userService.login(email, password);
             System.out.println("Logged in as " + user.getRole());
+            if (user.getRole().equals(Role.ADMIN)) {
+                AdminApp adminApp = new AdminApp(
+                        hallService, movieService, screeningService,
+                        userService, reservationService, tokenService, scanner, emailSender
+                );
+                adminApp.start();
+            } else {
+                CustomerApp customerApp = new CustomerApp(
+                        hallService, movieService, screeningService,
+                        userService, reservationService, tokenService, scanner, emailSender
+                );
+                customerApp.start();
+            }
         } catch (IllegalArgumentException e) {
             System.out.println("Login failed: " + e.getMessage());
         }
