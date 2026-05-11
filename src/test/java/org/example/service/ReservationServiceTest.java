@@ -33,10 +33,13 @@ public class ReservationServiceTest {
     @Mock
     private MovieService movieService;
 
+    @Mock
     private ReservationService reservationService;
 
+    @Mock
     private ScreeningService screeningService;
 
+    @Mock
     private UserService userService;
 
     @BeforeEach
@@ -77,6 +80,7 @@ public class ReservationServiceTest {
     @Test
     void testCreateReservation_InvalidUser_ThrowsException() {
         // Arrange
+        // ERROR: This throws a Hall exception, not a User exception
         when(hallService.getHallById(any())).thenThrow(new IllegalArgumentException("Invalid hall"));
 
         // Act & Assert
