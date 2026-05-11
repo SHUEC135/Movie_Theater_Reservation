@@ -1,0 +1,2 @@
+Use of AI
+I used AI to make it write repetitive code and code for an advanced library, like Jakarta Mail and Gson. Also, I asked questions about the code logic. 
