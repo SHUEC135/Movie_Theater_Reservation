@@ -65,10 +65,8 @@ public class ReservationServiceTest {
         when(screeningRepository.loadAll()).thenReturn(Collections.singletonList(screening));
         when(reservationRepository.loadAll()).thenReturn(Collections.emptyList()); // No conflicts
 
-        // Act
         Reservation result = reservationService.createReservation(userId, screeningId, row, col);
 
-        // Assert
         assertNotNull(result, "Reservation should be created");
         assertEquals(userId, result.getUserId(), "User ID should match");
         assertEquals(screeningId, result.getScreeningId(), "Screening ID should match");
@@ -79,11 +77,8 @@ public class ReservationServiceTest {
 
     @Test
     void testCreateReservation_InvalidUser_ThrowsException() {
-        // Arrange
-        // ERROR: This throws a Hall exception, not a User exception
         when(hallService.getHallById(any())).thenThrow(new IllegalArgumentException("Invalid hall"));
 
-        // Act & Assert
         assertThrows(IllegalArgumentException.class, () -> {
             reservationService.createReservation("INVALID-USER", "SCR-1", 1, 1);
         }, "Should throw exception for invalid user/hall");
@@ -91,7 +86,6 @@ public class ReservationServiceTest {
 
     @Test
     void testCreateReservation_SeatAlreadyReserved_ThrowsException() {
-        // Arrange
         String screeningId = "SCR-1";
         Reservation existingReservation = new Reservation("RES-1", "USER-2", screeningId, 1, 1);
 
@@ -104,7 +98,6 @@ public class ReservationServiceTest {
         when(screeningRepository.loadAll()).thenReturn(Collections.singletonList(screening));
         when(reservationRepository.loadAll()).thenReturn(Collections.singletonList(existingReservation));
 
-        // Act & Assert
         assertThrows(IllegalStateException.class, () -> {
             reservationService.createReservation("USER-1", screeningId, 1, 1);
         }, "Should throw exception for already reserved seat");

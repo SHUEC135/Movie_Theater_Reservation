@@ -28,7 +28,7 @@ public class Main {
         ScreeningService screeningService = new ScreeningService(screeningRepo, hallService, movieService);
         UserService userService = new UserService(userRepo);
         ReservationService reservationService = new ReservationService(
-                reservationRepo, movieService, screeningService, userService, hallService);
+                reservationRepo, screeningRepo, movieService, screeningService, userService, hallService);
         TokenService tokenService = new TokenService(tokenRepo, userService);
 
         seedAdminIfNeeded(userService);
