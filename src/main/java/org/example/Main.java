@@ -11,6 +11,8 @@ import org.example.reservation.ReservationRepository;
 import org.example.screening.Screening;
 import org.example.screening.ScreeningRepository;
 import org.example.service.*;
+import org.example.token.EmailSender;
+import org.example.token.TokenRepository;
 import org.example.user.Role;
 import org.example.user.User;
 import org.example.user.UserRepository;
@@ -26,6 +28,7 @@ public class Main {
         ScreeningRepository screeningRepo = new JsonScreeningRepository("data/screenings.json");
         UserRepository userRepo = new JsonUserRepository("data/users.json");
         ReservationRepository reservationRepo = new JsonReservationRepository("data/reservations.json");
+        TokenRepository tokenRepo = new JsonTokenRepository("data/tokens.json");
 
         HallService hallService = new HallService(hallRepo);
         MovieService movieService = new MovieService(movieRepo);
@@ -33,13 +36,16 @@ public class Main {
         UserService userService = new UserService(userRepo);
         ReservationService reservationService = new ReservationService(
                 reservationRepo, screeningService, userService, hallService);
+        TokenService tokenService = new TokenService(tokenRepo, userService);
 
         seedAdminIfNeeded(userService);
 
         Scanner scanner = new Scanner(System.in);
+        EmailSender emailSender = new EmailSender();
+
         ConsoleApp app = new ConsoleApp(
                 hallService, movieService, screeningService,
-                userService, reservationService, scanner
+                userService, reservationService, tokenService, scanner, emailSender
         );
         app.start();
     }

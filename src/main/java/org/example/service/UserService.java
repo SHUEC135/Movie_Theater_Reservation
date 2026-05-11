@@ -26,6 +26,9 @@ public class UserService {
     }
 
     public User createUser(String email, String plainPassword, Role role) {
+        if (isEmailExists(email)) {
+            throw new IllegalArgumentException("Email already exists: " + email);
+        }
         String id = USER_ID_PREFIX + nextUserNumber++;
         String hashedPassword = BCrypt.hashpw(plainPassword, BCrypt.gensalt());
         User user = new User(id, email, hashedPassword, role);
@@ -57,6 +60,13 @@ public class UserService {
     public User getUserById (String id) {
         User user = users.get(id);
         return user;
+    }
+
+    public User getUserByEmail(String email) {
+        return users.values().stream()
+                .filter(u -> u.getEmail().equalsIgnoreCase(email))
+                .findFirst()
+                .orElse(null);
     }
 
     public User login(String email, String plainPassword) {

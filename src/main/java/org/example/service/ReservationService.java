@@ -30,7 +30,7 @@ public class ReservationService {
 
         this.reservations = new HashMap<String, Reservation>();
         for (Reservation r : reservationRepository.loadAll()) {
-            reservations.put(r.reservationId, r);
+            reservations.put(r.getReservationId(), r);
         }
 
         this.nextReservationNumber = reservations.values().stream()
