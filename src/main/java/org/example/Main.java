@@ -44,7 +44,7 @@ public class Main {
     }
 
     public static void seedAdminIfNeeded(UserService userService) {
-        if (userService.isAdminEmpty()) {
+        if (userService.isSuperAdminEmpty()) {
             userService.createAdmin("admin@theater.com", "admin", Role.SUPER_ADMIN);
             System.out.println("Seeded admin: admin@theater.com / admin");
         }

@@ -31,7 +31,7 @@ public class CustomerApp {
     }
 
     public void start() {
-        System.out.println("Customer functionalities are not implemented yet.");
+//        System.out.println("Customer functionalities are not implemented yet.");
         while (true) {
             System.out.println("=== Customer Menu ===");
             System.out.println("Please select a menu:");

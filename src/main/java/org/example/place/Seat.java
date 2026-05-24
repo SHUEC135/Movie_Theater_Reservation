@@ -21,6 +21,10 @@ public class Seat {
         return seatColumn;
     }
 
+    public String getHallId() {
+        return hallID;
+    }
+
     public SeatType getSeatType() {
         return seatType;
     }

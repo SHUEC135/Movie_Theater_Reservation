@@ -62,8 +62,8 @@ public class AdminApp {
                     editAdmin.start();
                     break;
                 case "5":
-                    BrowseReservations browseReservations = new BrowseReservations(hallService, movieService, screeningService, reservationService, scanner);
-                    browseReservations.start();
+                    BrowseReservation browseReservation = new BrowseReservation(hallService, movieService, screeningService, reservationService, scanner);
+                    browseReservation.start();
                     break;
                 case "0":
                     System.out.println("Logging out...");

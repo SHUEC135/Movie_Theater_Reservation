@@ -127,7 +127,7 @@ public class ConsoleApp {
             }
             // ------------------------
             System.out.println("Logged in as " + user.getRole());
-            if (user.getRole().equals(Role.ADMIN)) {
+            if (user.getRole().equals(Role.ADMIN) || user.getRole().equals(Role.SUPER_ADMIN)) {
                 AdminApp adminApp = new AdminApp(
                         user, hallService, movieService, screeningService,
                         userService, reservationService, tokenService, scanner, emailSender

@@ -109,9 +109,9 @@ public class UserService {
         return user.verifyPassword(inputPassword);
     }
 
-    public boolean isAdminEmpty() {
+    public boolean isSuperAdminEmpty() {
         List<User> admins = users.values().stream()
-                .filter(u -> u.getRole() == Role.ADMIN)
+                .filter(u -> u.getRole() == Role.SUPER_ADMIN)
                 .toList();
         return admins.isEmpty();
     }
